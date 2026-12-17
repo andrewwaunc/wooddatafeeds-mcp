@@ -1,0 +1,33 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      WOODDATAFEEDS_PUBLIC_RECORDS_API_KEY:
+        type: string
+        title: Company Public Records API Key
+        description: Optional AWS Marketplace API key for SEC Form D, lobbying, and clinical trials lookups (50/mo free).
+      WOODDATAFEEDS_EMAIL_SECURITY_API_KEY:
+        type: string
+        title: Email Domain Security API Key
+        description: Optional AWS Marketplace API key for SPF, DKIM, DMARC, and MTA-STS domain audits (100/mo free).
+      WOODDATAFEEDS_TECHSTACK_API_KEY:
+        type: string
+        title: Website Tech Stack API Key
+        description: Optional AWS Marketplace API key for 7,700+ technology detection lookups (100/mo free).
+      WOODDATAFEEDS_API_KEY:
+        type: string
+        title: Shared API Key (Optional Fallback)
+        description: Optional fallback key if you use the same key across environments.
+  commandFunction: |-
+    (config) => ({
+      command: "uvx",
+      args: ["wooddatafeeds-mcp"],
+      env: Object.fromEntries(
+        Object.entries(config || {}).filter(([_, v]) => typeof v === "string" && v.length > 0)
+      )
+    })
+  exampleConfig:
+    WOODDATAFEEDS_PUBLIC_RECORDS_API_KEY: ""
+    WOODDATAFEEDS_EMAIL_SECURITY_API_KEY: ""
+    WOODDATAFEEDS_TECHSTACK_API_KEY: ""

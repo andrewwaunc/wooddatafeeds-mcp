@@ -1,0 +1,40 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "com.wooddatafeeds/wooddatafeeds-mcp",
+  "description": "MCP server for Wood Data Feeds AWS Marketplace APIs: SEC Form D, federal lobbying, clinical trials, email domain security grading, and 7,700+ website tech-stack detection.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/andrewwaunc/wooddatafeeds-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "wooddatafeeds-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "WOODDATAFEEDS_PUBLIC_RECORDS_API_KEY",
+          "description": "AWS Marketplace API key for Company Public Records API (first 50/mo free)",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "WOODDATAFEEDS_EMAIL_SECURITY_API_KEY",
+          "description": "AWS Marketplace API key for Email Domain Security Check API (first 100/mo free)",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "WOODDATAFEEDS_TECHSTACK_API_KEY",
+          "description": "AWS Marketplace API key for Website Tech Stack Lookup API (first 100/mo free)",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
