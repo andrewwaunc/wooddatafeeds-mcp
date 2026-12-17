@@ -54,3 +54,5 @@ Looking to deploy security and FinOps controls inside your own AWS VPC?
 - [SentinelIAM Audit](https://sentineliam.wooddatafeeds.com/) — Read-Only CIS AWS IAM & Security Posture Auditor (`$0.25/hr`)
 
 Support: `contact@wooddatafeeds.com`
+
+<!-- mcp-name: io.github.andrewwaunc/wooddatafeeds-mcp -->

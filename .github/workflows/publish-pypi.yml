@@ -24,3 +24,23 @@ jobs:
         run: uv build
       - name: Publish package to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+
+  publish-mcp-registry:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for PyPI package metadata propagation
+        run: sleep 20
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar -xz mcp-publisher
+          chmod +x mcp-publisher
+          sudo mv mcp-publisher /usr/local/bin/mcp-publisher
+      - name: Authenticate with GitHub OIDC and publish to Official MCP Registry
+        run: |
+          mcp-publisher login github-oidc
+          mcp-publisher publish

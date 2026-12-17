@@ -1,6 +1,6 @@
 [project]
 name = "wooddatafeeds-mcp"
-version = "1.0.0"
+version = "1.0.1"
 description = "Model Context Protocol (MCP) server for Wood Data Feeds AWS Marketplace APIs: SEC Form D, Federal Lobbying, Clinical Trials, Email Domain Security, and Website Tech Stack Lookup"
 readme = "README.md"
 license = { text = "MIT" }

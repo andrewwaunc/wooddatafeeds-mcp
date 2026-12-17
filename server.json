@@ -1,8 +1,9 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
-  "name": "com.wooddatafeeds/wooddatafeeds-mcp",
-  "description": "MCP server for Wood Data Feeds AWS Marketplace APIs: SEC Form D, federal lobbying, clinical trials, email domain security grading, and 7,700+ website tech-stack detection.",
-  "version": "1.0.0",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.andrewwaunc/wooddatafeeds-mcp",
+  "title": "Wood Data Feeds MCP Server",
+  "description": "SEC Form D, federal lobbying, clinical trials, email security, and 7,700+ website tech-stack APIs.",
+  "version": "1.0.1",
   "repository": {
     "url": "https://github.com/andrewwaunc/wooddatafeeds-mcp",
     "source": "github"
@@ -11,7 +12,8 @@
     {
       "registryType": "pypi",
       "identifier": "wooddatafeeds-mcp",
-      "version": "1.0.0",
+      "version": "1.0.1",
+      "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
       },
