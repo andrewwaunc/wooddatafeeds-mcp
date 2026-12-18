@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.andrewwaunc/wooddatafeeds-mcp",
   "title": "Wood Data Feeds MCP Server",
-  "description": "SEC Form D, federal lobbying, clinical trials, email security, and 7,700+ website tech-stack APIs.",
-  "version": "1.0.1",
+  "description": "SEC Form D, lobbying, trials, federal contracts, IRS 990, email, TLS headers, and tech-stack APIs.",
+  "version": "1.1.0",
   "repository": {
     "url": "https://github.com/andrewwaunc/wooddatafeeds-mcp",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "pypi",
       "identifier": "wooddatafeeds-mcp",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
@@ -33,6 +33,18 @@
         {
           "name": "WOODDATAFEEDS_TECHSTACK_API_KEY",
           "description": "AWS Marketplace API key for Website Tech Stack Lookup API (first 100/mo free)",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "WOODDATAFEEDS_TLS_SECURITY_API_KEY",
+          "description": "Optional API key for TLS & HTTP Security Headers Grader API (free 20/hr preview without key)",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "WOODDATAFEEDS_GOVCON_API_KEY",
+          "description": "Optional API key for USAspending Federal Contracts & IRS 990 API (free 20/hr preview without key)",
           "isRequired": false,
           "isSecret": true
         }

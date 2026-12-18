@@ -21,6 +21,12 @@ DEFAULT_EMAIL_SECURITY_URL = (
 DEFAULT_TECHSTACK_URL = (
     "https://ofi7wui64xkvjdht7knq3xfomu0tlncu.lambda-url.us-east-1.on.aws"
 )
+DEFAULT_TLS_SECURITY_URL = (
+    "https://iuwttyt24legsgem5xwmemk7em0uqmrj.lambda-url.us-east-1.on.aws"
+)
+DEFAULT_GOVCON_NONPROFIT_URL = (
+    "https://5x7f5gq4niifbjijkwzc7urbaa0pszuh.lambda-url.us-east-1.on.aws"
+)
 
 
 @dataclass(frozen=True)
@@ -60,6 +66,22 @@ SERVICES: dict[str, ServiceSpec] = {
         pricing="$0.01 per successful lookup",
         marketplace_url="https://aws.amazon.com/marketplace/search/results?searchTerms=Website+Tech+Stack+Lookup+API",
     ),
+    "tls_security": ServiceSpec(
+        key="tls_security",
+        name="TLS/SSL & HTTP Security Headers Grader API",
+        env_var="WOODDATAFEEDS_TLS_SECURITY_API_KEY",
+        free_tier="Free rate-limited preview (20/hr, no key required) + 100/mo free via AWS Marketplace",
+        pricing="$0.01 per successful grade beyond free allowance",
+        marketplace_url=MARKETPLACE_SEARCH_URL,
+    ),
+    "govcon_nonprofit": ServiceSpec(
+        key="govcon_nonprofit",
+        name="Federal Contracts (USAspending.gov) & IRS 990 Nonprofit Intelligence API",
+        env_var="WOODDATAFEEDS_GOVCON_API_KEY",
+        free_tier="Free rate-limited preview (20/hr, no key required) + 50/mo free via AWS Marketplace",
+        pricing="$0.02 per lookup beyond free allowance",
+        marketplace_url=MARKETPLACE_SEARCH_URL,
+    ),
 }
 
 
@@ -70,9 +92,13 @@ class ApiConfig:
     public_records_base_url: str = DEFAULT_PUBLIC_RECORDS_URL
     email_security_base_url: str = DEFAULT_EMAIL_SECURITY_URL
     techstack_base_url: str = DEFAULT_TECHSTACK_URL
+    tls_security_base_url: str = DEFAULT_TLS_SECURITY_URL
+    govcon_nonprofit_base_url: str = DEFAULT_GOVCON_NONPROFIT_URL
     public_records_api_key: str = ""
     email_security_api_key: str = ""
     techstack_api_key: str = ""
+    tls_security_api_key: str = ""
+    govcon_nonprofit_api_key: str = ""
     timeout_seconds: float = 30.0
 
     @classmethod
@@ -89,6 +115,12 @@ class ApiConfig:
             techstack_base_url=os.environ.get(
                 "WOODDATAFEEDS_TECHSTACK_URL", DEFAULT_TECHSTACK_URL
             ).rstrip("/"),
+            tls_security_base_url=os.environ.get(
+                "WOODDATAFEEDS_TLS_SECURITY_URL", DEFAULT_TLS_SECURITY_URL
+            ).rstrip("/"),
+            govcon_nonprofit_base_url=os.environ.get(
+                "WOODDATAFEEDS_GOVCON_URL", DEFAULT_GOVCON_NONPROFIT_URL
+            ).rstrip("/"),
             public_records_api_key=(
                 os.environ.get("WOODDATAFEEDS_PUBLIC_RECORDS_API_KEY", "").strip() or shared
             ),
@@ -97,6 +129,12 @@ class ApiConfig:
             ),
             techstack_api_key=(
                 os.environ.get("WOODDATAFEEDS_TECHSTACK_API_KEY", "").strip() or shared
+            ),
+            tls_security_api_key=(
+                os.environ.get("WOODDATAFEEDS_TLS_SECURITY_API_KEY", "").strip() or shared
+            ),
+            govcon_nonprofit_api_key=(
+                os.environ.get("WOODDATAFEEDS_GOVCON_API_KEY", "").strip() or shared
             ),
             timeout_seconds=float(os.environ.get("WOODDATAFEEDS_TIMEOUT", "30.0")),
         )
@@ -121,18 +159,24 @@ class WoodDataFeedsClient:
         await self._http.aclose()
 
     def _base_url(self, service_key: str) -> str:
-        if service_key == "public_records":
-            return self._cfg.public_records_base_url
-        if service_key == "email_security":
-            return self._cfg.email_security_base_url
-        return self._cfg.techstack_base_url
+        mapping = {
+            "public_records": self._cfg.public_records_base_url,
+            "email_security": self._cfg.email_security_base_url,
+            "techstack": self._cfg.techstack_base_url,
+            "tls_security": self._cfg.tls_security_base_url,
+            "govcon_nonprofit": self._cfg.govcon_nonprofit_base_url,
+        }
+        return mapping[service_key]
 
     def _api_key(self, service_key: str) -> str:
-        if service_key == "public_records":
-            return self._cfg.public_records_api_key
-        if service_key == "email_security":
-            return self._cfg.email_security_api_key
-        return self._cfg.techstack_api_key
+        mapping = {
+            "public_records": self._cfg.public_records_api_key,
+            "email_security": self._cfg.email_security_api_key,
+            "techstack": self._cfg.techstack_api_key,
+            "tls_security": self._cfg.tls_security_api_key,
+            "govcon_nonprofit": self._cfg.govcon_nonprofit_api_key,
+        }
+        return mapping[service_key]
 
     def _missing_key_payload(self, service_key: str) -> dict[str, Any]:
         spec = SERVICES[service_key]
@@ -199,7 +243,7 @@ class WoodDataFeedsClient:
                 "error": "rate_limited",
                 "status_code": 429,
                 "service": SERVICES[service_key].name,
-                "detail": "Rate limit exceeded (default 600/min, 10,000/day). Email contact@wooddatafeeds.com to raise limits.",
+                "detail": "Rate limit exceeded (preview limit or 600/min / 10,000/day). Subscribe or email contact@wooddatafeeds.com to raise limits.",
                 "note": "Failed requests (4xx/5xx) are never billed.",
             }
         if resp.status_code >= 400:
@@ -289,6 +333,75 @@ class WoodDataFeedsClient:
             "techstack",
             "/v1/lookup",
             params={"url": cleaned},
+        )
+
+    async def check_tls_security_headers(self, domain: str) -> dict[str, Any]:
+        """Grade a domain's TLS/SSL certificate, protocol/cipher, and HTTP security headers (0-100, A+ to F)."""
+        cleaned = domain.strip()
+        if not cleaned:
+            return {"error": "invalid_parameter", "detail": "'domain' must not be empty."}
+        return await self._get_json(
+            "tls_security",
+            "/v1/grade",
+            params={"domain": cleaned},
+            require_key=False,
+        )
+
+    async def lookup_federal_contracts(
+        self,
+        recipient: str,
+        award_type: str = "contracts",
+        limit: int = 10,
+    ) -> dict[str, Any]:
+        """Look up live USAspending.gov federal contracts and grants for a recipient organization."""
+        cleaned = recipient.strip()
+        if not cleaned:
+            return {"error": "invalid_parameter", "detail": "'recipient' must not be empty."}
+        normalized_type = (award_type or "contracts").strip().lower()
+        if normalized_type not in ("contracts", "grants", "all"):
+            return {
+                "error": "invalid_parameter",
+                "detail": "'award_type' must be 'contracts', 'grants', or 'all'.",
+            }
+        bounded = max(1, min(int(limit), 25))
+        return await self._get_json(
+            "govcon_nonprofit",
+            "/v1/federal-contracts",
+            params={"recipient": cleaned, "award_type": normalized_type, "limit": bounded},
+            require_key=False,
+        )
+
+    async def lookup_nonprofit_990(
+        self,
+        query: str,
+        state: str | None = None,
+        limit: int = 5,
+    ) -> dict[str, Any]:
+        """Search IRS Form 990 nonprofit filings by organization name or EIN."""
+        cleaned = query.strip()
+        if not cleaned:
+            return {"error": "invalid_parameter", "detail": "'query' must not be empty."}
+        bounded = max(1, min(int(limit), 10))
+        params: dict[str, Any] = {"query": cleaned, "limit": bounded}
+        if state and state.strip():
+            params["state"] = state.strip().upper()
+        return await self._get_json(
+            "govcon_nonprofit",
+            "/v1/nonprofits",
+            params=params,
+            require_key=False,
+        )
+
+    async def lookup_govcon_nonprofit_profile(self, name: str) -> dict[str, Any]:
+        """Retrieve a unified USAspending.gov awards and IRS Form 990 nonprofit profile."""
+        cleaned = name.strip()
+        if not cleaned:
+            return {"error": "invalid_parameter", "detail": "'name' must not be empty."}
+        return await self._get_json(
+            "govcon_nonprofit",
+            "/v1/organization-profile",
+            params={"name": cleaned},
+            require_key=False,
         )
 
     async def check_wooddatafeeds_status(self) -> dict[str, Any]:

@@ -134,8 +134,76 @@ async def lookup_website_tech_stack(url: str) -> dict[str, Any]:
 
 
 @mcp.tool()
+async def check_tls_security_headers(domain: str) -> dict[str, Any]:
+    """Grade a public domain's TLS certificate and HTTP security headers 0-100 (A+ to F).
+
+    Checks TLS protocol/cipher, certificate expiry, HTTP->HTTPS redirect, HSTS, CSP,
+    X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, and security.txt.
+    Works without an API key via free rate-limited preview (20/hr).
+    Args:
+        domain: Public domain name or URL (e.g., "example.com").
+    """
+    return await get_client().check_tls_security_headers(domain=domain)
+
+
+@mcp.tool()
+async def lookup_federal_contracts(
+    recipient: str,
+    award_type: str = "contracts",
+    limit: int = 10,
+) -> dict[str, Any]:
+    """Look up live USAspending.gov federal contracts and grants by recipient organization name.
+
+    Returns award IDs, dollar amounts, awarding agencies, start/end dates, and USAspending links.
+    Works without an API key via free rate-limited preview (20/hr).
+    Args:
+        recipient: Organization or contractor name (e.g., "Palantir").
+        award_type: One of "contracts", "grants", or "all" (default: "contracts").
+        limit: Maximum awards to return (1 to 25, default 10).
+    """
+    return await get_client().lookup_federal_contracts(
+        recipient=recipient,
+        award_type=award_type,
+        limit=limit,
+    )
+
+
+@mcp.tool()
+async def lookup_nonprofit_990(
+    query: str,
+    state: str | None = None,
+    limit: int = 5,
+) -> dict[str, Any]:
+    """Look up IRS Form 990 nonprofit organizations and financial filings by name or EIN.
+
+    Returns EIN, city/state, NTEE classification, revenue, expenses, assets, liabilities, and PDF URLs.
+    Works without an API key via free rate-limited preview (20/hr).
+    Args:
+        query: Nonprofit organization name (e.g., "Red Cross") or EIN (e.g., "58-1771391").
+        state: Optional 2-letter US state filter (e.g., "NC").
+        limit: Maximum organizations to return (1 to 10, default 5).
+    """
+    return await get_client().lookup_nonprofit_990(
+        query=query,
+        state=state,
+        limit=limit,
+    )
+
+
+@mcp.tool()
+async def lookup_govcon_nonprofit_profile(name: str) -> dict[str, Any]:
+    """Retrieve a combined federal awards (USAspending.gov) and IRS Form 990 nonprofit intelligence profile.
+
+    Works without an API key via free rate-limited preview (20/hr).
+    Args:
+        name: Organization or institution name (e.g., "Moderna" or "Johns Hopkins").
+    """
+    return await get_client().lookup_govcon_nonprofit_profile(name=name)
+
+
+@mcp.tool()
 async def check_wooddatafeeds_status() -> dict[str, Any]:
-    """Check free /health endpoints, API key status, and AWS Marketplace subscription info for Wood Data Feeds APIs.
+    """Check free /health endpoints, API key status, and AWS Marketplace subscription info for all 5 Wood Data Feeds APIs.
 
     Does not require an API key and never incurs charges.
     """

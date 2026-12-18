@@ -1,7 +1,7 @@
 [project]
 name = "wooddatafeeds-mcp"
-version = "1.0.1"
-description = "Model Context Protocol (MCP) server for Wood Data Feeds AWS Marketplace APIs: SEC Form D, Federal Lobbying, Clinical Trials, Email Domain Security, and Website Tech Stack Lookup"
+version = "1.1.0"
+description = "Model Context Protocol (MCP) server for Wood Data Feeds APIs: SEC Form D, Federal Lobbying, Clinical Trials, Federal Contracts (USAspending.gov), IRS Form 990 Nonprofits, Email & TLS Security Headers, and Website Tech Stack Lookup"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [
@@ -19,6 +19,11 @@ keywords = [
     "dkim",
     "wappalyzer",
     "tech-stack",
+    "tls",
+    "security-headers",
+    "usaspending",
+    "irs-990",
+    "nonprofits",
     "ai-agents",
 ]
 classifiers = [

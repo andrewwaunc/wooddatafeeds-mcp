@@ -1,7 +1,5 @@
 """Unit tests for WoodDataFeedsClient using httpx.MockTransport."""
 
-import json
-
 import httpx
 import pytest
 
@@ -13,6 +11,8 @@ def _make_client(handler, **overrides) -> WoodDataFeedsClient:
         public_records_api_key=overrides.get("public_records_api_key", "key-pub"),
         email_security_api_key=overrides.get("email_security_api_key", "key-email"),
         techstack_api_key=overrides.get("techstack_api_key", "key-tech"),
+        tls_security_api_key=overrides.get("tls_security_api_key", "key-tls"),
+        govcon_nonprofit_api_key=overrides.get("govcon_nonprofit_api_key", "key-gov"),
     )
     return WoodDataFeedsClient(config=cfg, transport=httpx.MockTransport(handler))
 
@@ -71,9 +71,54 @@ async def test_email_security_and_techstack_endpoints():
 
 
 @pytest.mark.asyncio
-async def test_missing_api_key_returns_onboarding_payload():
+async def test_tls_and_govcon_nonprofit_with_and_without_keys():
+    seen: list[tuple[str, str, str | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((request.url.path, request.url.query.decode("utf-8"), request.headers.get("x-api-key")))
+        return httpx.Response(200, json={"ok": True, "path": request.url.path})
+
+    # With keys
+    client_auth = _make_client(handler)
+    try:
+        r_tls = await client_auth.check_tls_security_headers("wooddatafeeds.com")
+        assert r_tls["ok"] is True
+        r_gov = await client_auth.lookup_federal_contracts("Palantir", award_type="ALL", limit=99)
+        assert r_gov["ok"] is True
+        r_np = await client_auth.lookup_nonprofit_990("Red Cross", state="nc", limit=99)
+        assert r_np["ok"] is True
+        r_prof = await client_auth.lookup_govcon_nonprofit_profile("Moderna")
+        assert r_prof["ok"] is True
+    finally:
+        await client_auth.close()
+
+    assert seen[0] == ("/v1/grade", "domain=wooddatafeeds.com", "key-tls")
+    assert seen[1] == ("/v1/federal-contracts", "recipient=Palantir&award_type=all&limit=25", "key-gov")
+    assert seen[2] == ("/v1/nonprofits", "query=Red+Cross&limit=10&state=NC", "key-gov")
+    assert seen[3] == ("/v1/organization-profile", "name=Moderna", "key-gov")
+
+    # Without keys (free preview works without error)
+    seen.clear()
+    client_free = _make_client(handler, tls_security_api_key="", govcon_nonprofit_api_key="")
+    try:
+        r_tls_free = await client_free.check_tls_security_headers("example.com")
+        assert r_tls_free["ok"] is True
+        r_gov_free = await client_free.lookup_federal_contracts("Palantir")
+        assert r_gov_free["ok"] is True
+        r_np_free = await client_free.lookup_nonprofit_990("Red Cross")
+        assert r_np_free["ok"] is True
+        r_prof_free = await client_free.lookup_govcon_nonprofit_profile("Moderna")
+        assert r_prof_free["ok"] is True
+    finally:
+        await client_free.close()
+
+    assert all(header is None for _, _, header in seen)
+
+
+@pytest.mark.asyncio
+async def test_validation_and_missing_api_key_payload():
     def handler(_request: httpx.Request) -> httpx.Response:
-        raise AssertionError("HTTP call should not happen when key is missing")
+        raise AssertionError("HTTP call should not happen on invalid input or missing required key")
 
     client = _make_client(handler, public_records_api_key="")
     try:
@@ -81,6 +126,12 @@ async def test_missing_api_key_returns_onboarding_payload():
         assert res["error"] == "missing_api_key"
         assert res["env_var"] == "WOODDATAFEEDS_PUBLIC_RECORDS_API_KEY"
         assert "aws.amazon.com/marketplace" in res["subscribe_url"]
+
+        assert (await client.check_tls_security_headers("   "))["error"] == "invalid_parameter"
+        assert (await client.lookup_federal_contracts("   "))["error"] == "invalid_parameter"
+        assert (await client.lookup_federal_contracts("Acme", award_type="bad"))["error"] == "invalid_parameter"
+        assert (await client.lookup_nonprofit_990(""))["error"] == "invalid_parameter"
+        assert (await client.lookup_govcon_nonprofit_profile("  "))["error"] == "invalid_parameter"
     finally:
         await client.close()
 
@@ -106,7 +157,14 @@ async def test_error_handling_and_health_check():
 
         status_res = await client.check_wooddatafeeds_status()
         assert status_res["provider"] == "Wood Data Feeds"
-        assert set(status_res["services"].keys()) == {"public_records", "email_security", "techstack"}
-        assert status_res["services"]["public_records"]["health"]["status"] == "ok"
+        assert set(status_res["services"].keys()) == {
+            "public_records",
+            "email_security",
+            "techstack",
+            "tls_security",
+            "govcon_nonprofit",
+        }
+        assert status_res["services"]["tls_security"]["health"]["status"] == "ok"
+        assert status_res["services"]["govcon_nonprofit"]["health"]["status"] == "ok"
     finally:
         await client.close()

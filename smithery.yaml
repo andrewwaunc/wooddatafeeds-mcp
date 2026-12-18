@@ -15,6 +15,14 @@ startCommand:
         type: string
         title: Website Tech Stack API Key
         description: Optional AWS Marketplace API key for 7,700+ technology detection lookups (100/mo free).
+      WOODDATAFEEDS_TLS_SECURITY_API_KEY:
+        type: string
+        title: TLS Security Headers Grader API Key
+        description: Optional API key for TLS & HTTP Security Headers Grader API (free 20/hr preview works without a key).
+      WOODDATAFEEDS_GOVCON_API_KEY:
+        type: string
+        title: Federal Contracts & IRS 990 API Key
+        description: Optional API key for USAspending.gov & IRS 990 Nonprofit API (free 20/hr preview works without a key).
       WOODDATAFEEDS_API_KEY:
         type: string
         title: Shared API Key (Optional Fallback)
@@ -31,3 +39,5 @@ startCommand:
     WOODDATAFEEDS_PUBLIC_RECORDS_API_KEY: ""
     WOODDATAFEEDS_EMAIL_SECURITY_API_KEY: ""
     WOODDATAFEEDS_TECHSTACK_API_KEY: ""
+    WOODDATAFEEDS_TLS_SECURITY_API_KEY: ""
+    WOODDATAFEEDS_GOVCON_API_KEY: ""

@@ -18,6 +18,10 @@ async def test_all_tools_registered_and_callable():
         "lookup_company_profile",
         "check_email_domain_security",
         "lookup_website_tech_stack",
+        "check_tls_security_headers",
+        "lookup_federal_contracts",
+        "lookup_nonprofit_990",
+        "lookup_govcon_nonprofit_profile",
         "check_wooddatafeeds_status",
     }
 
@@ -34,8 +38,16 @@ async def test_all_tools_registered_and_callable():
     )
     set_client(mock_client)
     try:
-        res = await mcp.call_tool("lookup_sec_form_d", {"company": "Moderna", "limit": 3})
-        assert res is not None
+        res1 = await mcp.call_tool("lookup_sec_form_d", {"company": "Moderna", "limit": 3})
+        assert res1 is not None
+        res2 = await mcp.call_tool("check_tls_security_headers", {"domain": "example.com"})
+        assert res2 is not None
+        res3 = await mcp.call_tool("lookup_federal_contracts", {"recipient": "Palantir"})
+        assert res3 is not None
+        res4 = await mcp.call_tool("lookup_nonprofit_990", {"query": "Red Cross"})
+        assert res4 is not None
+        res5 = await mcp.call_tool("lookup_govcon_nonprofit_profile", {"name": "Moderna"})
+        assert res5 is not None
     finally:
         await mock_client.close()
         set_client(None)
