@@ -59,6 +59,13 @@ Looking to deploy security and FinOps controls inside your own AWS VPC?
 - [CloudTrim FinOps](https://cloudtrim.wooddatafeeds.com/) — Read-Only AWS Idle Resource & Cost Optimizer (`$0.20/hr`)
 - [SentinelIAM Audit](https://sentineliam.wooddatafeeds.com/) — Read-Only CIS AWS IAM & Security Posture Auditor (`$0.25/hr`)
 
+- [AuditSnap](https://auditsnap.wooddatafeeds.com/) — Read-Only SOC 2 & HIPAA AWS Audit Evidence Packager (`$249/mo` or `$1,790/yr`)
+- [RAGPrep](https://ragprep.wooddatafeeds.com/) — VPC-Local Document-to-Markdown & PII Scrubber for RAG (`$199/mo` or `$1,490/yr`)
+
+## Glama MCP Directory
+
+Explore tool schemas, inspect server metadata, or test interactively online via [MCP Inspector](https://glama.ai/mcp/inspector) on the [wooddatafeeds-mcp Glama MCP directory page](https://glama.ai/mcp/servers/@andrewwaunc/wooddatafeeds-mcp).
+
 Support: `contact@wooddatafeeds.com`
 
 <!-- mcp-name: io.github.andrewwaunc/wooddatafeeds-mcp -->
