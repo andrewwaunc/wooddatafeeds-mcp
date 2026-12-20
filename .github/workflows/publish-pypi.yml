@@ -17,7 +17,7 @@ jobs:
       url: https://pypi.org/p/wooddatafeeds-mcp
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
       - name: Run tests
         run: uv run --extra dev pytest -v
       - name: Build package
